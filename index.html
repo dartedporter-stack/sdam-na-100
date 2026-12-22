@@ -76,6 +76,16 @@ html{background:var(--bg)}body{background:transparent;min-height:100vh}
 .toast b{display:block;font-size:58px;color:#ffd66b;text-shadow:0 4px 0 #000,0 0 28px #ff5ca8}
 .toast span{display:inline-block;background:#000;color:#fff;border-radius:16px;padding:8px 16px;font-weight:800;font-size:20px;max-width:90%}
 @keyframes toast{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.12);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.fire{position:relative;width:170px;height:204px;margin:0 auto 14px}
+.fire svg{position:relative;width:100%;height:100%;overflow:visible}
+.f1,.f2{transform-origin:50% 100%;animation:flick .55s ease-in-out infinite alternate}
+.f2{animation:flick .4s -.2s ease-in-out infinite alternate-reverse}
+@keyframes flick{from{transform:scale(1,.96) skewX(-2deg)}to{transform:scale(.97,1.05) skewX(2deg)}}
+.fn{transform-origin:50px 90px;animation:bump .45s cubic-bezier(.3,2,.5,1)}
+@keyframes bump{from{transform:scale(2.1)}to{transform:scale(1)}}
+.fire i{position:absolute;left:80px;top:130px;width:9px;height:9px;border-radius:50%;animation:spark .9s ease-out forwards}
+@keyframes spark{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+@media (prefers-reduced-motion:reduce){.fire *{animation:none!important}}
 .boom{position:fixed;left:calc(50% - 14px);top:34%;z-index:6;font-style:normal;pointer-events:none}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
@@ -185,11 +195,13 @@ button.rb::before{content:"";position:absolute;right:52px;top:-9px;border:10px s
 .happy .rb,.happy .nw{opacity:0;animation:none}
 .happy .list button.isnew{box-shadow:none;background:transparent}
 .happy .eo{animation:none;opacity:0}.happy .eh{animation:none;opacity:1}
+/* жар: чем длиннее серия, тем краснее фон и гуще искры */
+#heat{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 </style>
 </head>
 <body>
 <div class="top"><span class="brand"><svg width="28" height="24" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M12 1L0 7l12 6 10-5v7h2V7zM5 11v5c3 4 11 4 14 0v-5l-7 4z"/></svg> Сдам на 100</span><span><button id="snd" aria-label="Звук"></button> <button id="shk" aria-label="Тряска при ошибке" title="Тряска при ошибке">📳</button> <button id="mode" aria-label="Сменить тему"></button></span></div>
-<div id="sky" aria-hidden="true"><div class="l3"><i style="left:3%;animation-delay:-0.0s;font-size:18px">Bonjour</i><i style="left:72%;animation-delay:-2.3s;font-size:23px">Oui !</i><i style="left:10%;animation-delay:-4.6s;font-size:28px">Merci</i><i style="left:68%;animation-delay:-6.9s;font-size:20px">Bravo</i><i style="left:40%;animation-delay:-0.2s;font-size:25px">Très bien</i><i style="left:2%;animation-delay:-2.5s;font-size:30px">Salut</i></div><div class="l5"><i style="left:55%;animation-delay:-4.8s;font-size:22px">Voilà</i><i style="left:78%;animation-delay:-7.1s;font-size:27px">Super !</i><i style="left:20%;animation-delay:-0.4s;font-size:19px">Génial</i><i style="left:60%;animation-delay:-2.7s;font-size:24px">Magnifique</i><i style="left:4%;animation-delay:-5.0s;font-size:29px">Allez !</i><i style="left:70%;animation-delay:-7.3s;font-size:21px">Parfait</i></div><div class="l7"><i style="left:32%;animation-delay:-0.6s;font-size:26px">Champion</i><i style="left:82%;animation-delay:-2.9s;font-size:18px">100</i><i style="left:14%;animation-delay:-5.2s;font-size:23px">Bon !</i><i style="left:50%;animation-delay:-7.5s;font-size:28px">Chapeau</i><i style="left:74%;animation-delay:-0.8s;font-size:20px">Formidable</i><i style="left:6%;animation-delay:-3.1s;font-size:25px">Excellent</i></div><div class="l10"><i style="left:62%;animation-delay:-5.4s;font-size:30px">C’est ça</i><i style="left:28%;animation-delay:-7.7s;font-size:22px">Incroyable</i><i style="left:45%;animation-delay:-1.0s;font-size:27px">Bien joué</i><i style="left:80%;animation-delay:-3.3s;font-size:19px">Top !</i><i style="left:16%;animation-delay:-5.6s;font-size:24px">Wow</i><i style="left:58%;animation-delay:-7.9s;font-size:29px">100 / 100</i></div></div>
+<canvas id="heat" aria-hidden="true"></canvas>
 <main id="view"></main>
 <script>
 const Q=[
@@ -313,11 +325,26 @@ function login(){
  view.innerHTML=`<div class="big">🎓</div><h1>Сдам на <em>100</em></h1><p class="mute">Французский на лайте. Почти 😅</p><form class="card"><p class="q">Твоё имя</p><input id="nick" maxlength="20" autocomplete="off" placeholder="напиши сюда" aria-label="Твоё имя"><button>Играть ▶</button><p class="mute">Имя и ошибки хранятся только на твоём устройстве.</p></form>`;
  $('form').onsubmit=e=>{e.preventDefault();const v=$('#nick').value.trim();if(!v){$('#nick').focus();return}nick=v;put('bon-nick',v);home()};
 }
+// искры на красном фоне: краснеет с каждым верным ответом, при ошибке остывает
+const hc=document.getElementById('heat'),hx=hc.getContext('2d'),calm=matchMedia('(prefers-reduced-motion: reduce)');
+let hot=0,want=0,sparks=[],burning=false;
+function heat(n){want=n<3?0:Math.min((n-2)/10,1);if(!want){sparks=[];hot=0;hx.clearRect(0,0,hc.width,hc.height);return}if(!burning){burning=true;requestAnimationFrame(burn)}}
+function burn(){
+ if(!want){burning=false;return}
+ const w=hc.clientWidth,H=hc.clientHeight;if(hc.width!==w||hc.height!==H){hc.width=w;hc.height=H}
+ hot+=(want-hot)*(calm.matches?1:.08);hx.clearRect(0,0,w,H);
+ hx.fillStyle=`rgba(225,28,28,${.07+hot*.38})`;hx.fillRect(0,0,w,H);
+ if(!calm.matches){
+  for(let i=Math.random()+hot*2.5;i>1;i--)sparks.push({x:Math.random()*w,y:H+4,v:1.5+Math.random()*2+hot*4,r:1.5+Math.random()*3,c:Math.random()*30});
+  sparks=sparks.filter(q=>q.y>-5);
+  for(const q of sparks){q.y-=q.v;q.x+=Math.sin(q.y*.05)*.7;hx.fillStyle=`hsl(${q.c},100%,50%)`;hx.beginPath();hx.arc(q.x,q.y,q.r,0,7);hx.fill()}
+ }
+ requestAnimationFrame(burn);
+}
 // ступени фона: 3 звёзды, 5 город, 7 башня, 10 ракета и салют
 function stage(n){
-  [3,5,7,10].forEach(k=>document.querySelector('#sky .l'+k).classList.toggle('on',n>=k));
+  heat(n);
 }
-const MEME={3:["Аура +100 ✨","Разогрелся 🔥"],5:["Я тебя могну 🗿","Аура +500 ✨"],6:["SIX… 🤲"],7:["SEVEN! 6-7 🤲","67!!! 🤲"],10:["Тебя не смогнуть 🗿👑","Аура +10000. Легенда 🛐"]};
 const OOPS=["Вот такие дела, собачка 🐶","Минус аура 📉","Вряд ли 🐦"];
 function toast(big,text){
  document.querySelectorAll('.toast').forEach(e=>e.remove());
@@ -332,11 +359,18 @@ function salute(count){
   e.className='boom';e.textContent=E[i%E.length];e.style.fontSize=20+Math.random()*18+'px';document.body.append(e);
   e.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${x}px,${y}px) rotate(${Math.random()*360}deg)`,opacity:1,offset:.7},{transform:`translate(${x}px,${y+70}px)`,opacity:0}],{duration:1400,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}).onfinish=()=>e.remove()}
 }
+// огонёк с цифрой и аурой: растёт с серией, на 5 краснеет, на 10 становится фиолетовым
+function flame(n){
+ const c=n>=10?['#6a2cf0','#3fa9ff','#2a0a80']:n>=5?['#e3162e','#ff7a1f','#8d0014']:['#ff5a1f','#ffb21f','#b92d00'];
+ toast('','Аура +'+n*100+' ✨');
+ let sp='';if(!calm.matches)for(let i=0;i<14+Math.min(n,12);i++){const a=Math.random()*6.283,r=80+Math.random()*90;sp+=`<i style="background:${c[i%2]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r-40}px"></i>`}
+ document.querySelector('.toast').insertAdjacentHTML('afterbegin',`<div class="fire" style="scale:${Math.min(.85+n*.02,1.15)}">${sp}<svg viewBox="0 0 100 120" aria-label="Верных подряд: ${n}" style="filter:drop-shadow(0 0 16px ${c[0]})"><path class="f1" fill="${c[0]}" d="M52 2C58 24 92 42 92 76c0 25-18 42-42 42S8 101 8 76c0-18 9-31 20-40 0 10 4 17 11 20C36 34 42 14 52 2z"/><path class="f2" fill="${c[1]}" d="M50 46c14 15 30 24 30 43 0 17-13 27-30 27S20 106 20 89c0-19 16-28 30-43z"/><g class="fn"><text x="50" y="102" text-anchor="middle" fill="#fff" stroke="${c[2]}" stroke-width="5" paint-order="stroke" font-size="40" font-weight="900">${n}</text></g></svg></div>`);
+}
 function effects(ok,n,had){
  stage(n);
  if(!ok){view.classList.remove('shake');void view.offsetWidth;if(shaking)view.classList.add('shake');if(had>=3)toast('',any(OOPS));return}
- const key=n%10===0?10:n;
- if(MEME[key]){toast('СТРАЙК ×'+n,any(MEME[key]));salute(n%10===0?60:30)}
+ if(n%5===0&&n)flame(n);
+ if([3,5,6,7].includes(n)||n%10===0&&n)salute(n%10===0?60:30);
 }
 function home(){
  stage(0);
