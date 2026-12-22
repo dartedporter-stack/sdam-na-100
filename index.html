@@ -317,7 +317,7 @@ function home(){
  <div class="list">${Object.keys(SETS).map((k,i)=>row(k,i,k.slice(k.indexOf(' ')+1))).join('')}${row('miss',3,'Мои ошибки',wrong.length)}</div>
  <div class="prog"><span>Путь к 100</span><span>${pct} / 100</span></div><div class="bar"><i style="width:${pct}%"></i></div>
  <p class="mute">${pct>=100?'100 из 100. Преподша в шоке 😎':'Отвечай верно, и шкала растёт'}</p>
- <p class="sign">Ваш Робин Гуд · Mr. N</p></section></div>`;
+</section></div>`;
  tick();
  view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
   play(k==='miss'?wrong:k==='big'?big():fresh(SETS[k],10),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1))});
