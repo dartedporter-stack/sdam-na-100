@@ -250,8 +250,10 @@ G.forEach(([f,r])=>{WHY[`«${f}» по-русски?`]??=`${f} = ${r}`});
 "Il fait froid = холодно. Il fait chaud = жарко.",
 "le ciel = небо, la pluie = дождь, le nuage = облако, le vent = ветер."
 ].forEach((t,i)=>WHY[Q[i][0]]=t);
+// сначала вопросы, которые показывались реже всего, среди равных случайно
+const fresh=(pool,n)=>mix(pool).sort((a,b)=>(shown[a[0]]||0)-(shown[b[0]]||0)).slice(0,n);
 // в большой кнопке половина раунда всегда из вопросника
-const big=()=>mix([...mix(Q).slice(0,5),...mix(ALL.filter(q=>!Q.includes(q))).slice(0,5)]);
+const big=()=>mix([...fresh(Q,5),...fresh(ALL.filter(q=>!Q.includes(q)),5)]);
 const any=a=>a[Math.random()*a.length|0];
 const HI=["Круассан сам себя не выучит 🥐","Жёсткий план: на лайте зайти, на Bon выйти 😎","Ойбай, экзамен скоро! Без паники, по 10 вопросиков 🫡","TikTok подождёт, être не подождёт 📵","Je suis готов? Сейчас проверим 👀"];
 const YES=["Красавчик! Почти парижанин 🇫🇷","Харош! Преподша будет в шоке 😎","Bravo! Это было на лайте ✨","Мощно! Эйфелева башня одобряет 🗼","Жиесть, ты машина 🤖","Très bien! Круассан твой 🥐","Оп-па, в яблочко 🎯","Аура растёт на глазах ✨","Magnifique! Как по маслу 🧈","Сотка уже рядом 💯","Уважение, mon ami 🤝","Ты что, шпаргалка ходячая? 👀"];
@@ -270,7 +272,7 @@ setInterval(tick,1000);
 const view=document.getElementById('view'),$=s=>view.querySelector(s);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let done_q=get('bon-done',{}),nick=get('bon-nick',''),miss=get('bon-miss2',{});
+let done_q=get('bon-done',{}),nick=get('bon-nick',''),miss=get('bon-miss2',{}),shown=get('bon-shown',{});
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
 function login(){
@@ -318,13 +320,14 @@ function home(){
  <p class="sign">Ваш Робин Гуд · Mr. N</p></section></div>`;
  tick();
  view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
-  play(k==='miss'?wrong:k==='big'?big():mix(SETS[k]).slice(0,10),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1))});
+  play(k==='miss'?wrong:k==='big'?big():fresh(SETS[k],10),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1))});
 }
 function play(list,name){
  const queue=mix(list),seen=new Set();let i=0,first=0,points=0,streak=0;
  (function show(){
   if(i>=queue.length)return done();
   const q=queue[i],right=q[1];
+  if(!seen.has(q[0])){shown[q[0]]=(shown[q[0]]||0)+1;put('bon-shown',shown)}
   view.innerHTML=`<div class="hud"><span>🔥 ${streak}</span><span>${i+1}/${queue.length}</span></div><div class="bar"><i style="width:${i/queue.length*100}%"></i></div><div class="play"><div class="q">${q[0]}</div><p id="pr" aria-live="polite"></p></div><div id="o"></div><p class="mute keys">Клавиши 1–4: ответ · Enter: дальше</p><div id="n" aria-live="polite"></div><button id="x">✕ В меню</button>`;
   $('#x').onclick=home;
   mix(q.slice(1)).forEach((a,n)=>{const b=document.createElement('button');b.className='a c'+n;b.textContent=a;b.onclick=()=>{
