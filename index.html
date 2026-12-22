@@ -76,11 +76,10 @@ html{background:var(--bg)}body{background:transparent;min-height:100vh}
 .toast b{display:block;font-size:58px;color:#ffd66b;text-shadow:0 4px 0 #000,0 0 28px #ff5ca8}
 .toast span{display:inline-block;background:#000;color:#fff;border-radius:16px;padding:8px 16px;font-weight:800;font-size:20px;max-width:90%}
 @keyframes toast{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.12);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
-.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:6;pointer-events:none;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.boom{position:fixed;left:calc(50% - 14px);top:34%;z-index:6;font-style:normal;pointer-events:none}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
-@media (prefers-reduced-motion:reduce){.conf,#sky{display:none}.toast{animation:hide 0s 1.5s forwards!important}}
+@media (prefers-reduced-motion:reduce){#sky{display:none}.toast{animation:hide 0s 1.5s forwards!important}}
 @keyframes hide{to{visibility:hidden}}
 .top>span:last-child{display:flex;gap:8px;white-space:nowrap}
 /* лёгкий фон: тонкие линии, экран не темнеет */
@@ -157,6 +156,35 @@ section{position:relative}
 }
 html{overflow-x:hidden}body{overflow-x:clip}
 @media (min-width:860px){.home-grid .orb{width:172px;height:126px;top:52px}}
+.list button small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.txt{font-size:18px;line-height:1.85}
+.txt span{cursor:pointer;border-radius:6px;padding:2px 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.txt span.on{background:var(--acc);color:var(--bg)}
+.dock{position:sticky;bottom:0;background:var(--bg);padding:10px 0 12px}
+.tr{margin:0;min-height:78px;max-height:28vh;overflow:auto;padding:12px 16px;font-size:16px;border:1px solid var(--line);border-left:1px solid var(--line);border-radius:16px;background:var(--card)}
+.tr:empty::before{content:"Нажми на фразу, чтобы увидеть перевод";color:var(--mute);font-size:14px}
+.row{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:10px}
+.row button,.row button.go{margin-top:10px;padding:15px 18px;font-size:17px}
+h1.tt{font-size:28px}
+#o.long{grid-template-columns:1fr}
+#o.long .a{min-height:0;padding:14px;font-size:16px}
+.play.longq{min-height:140px}.play.longq .q{font-size:20px}
+/* «Далее» всегда видна внизу экрана, даже если ответы длинные */
+#n{display:contents}
+#n button{position:sticky;bottom:10px;z-index:4}
+/* робот сообщает о новой вкладке, пока её не открыли */
+button.rb{position:relative;background:var(--ink);color:var(--bg);border:0;box-shadow:none;border-radius:18px;padding:13px 16px;margin:16px 0 0;font-size:15px;font-weight:500;line-height:1.45;text-align:left;animation:rbin .5s .4s ease-out both}
+button.rb::before{content:"";position:absolute;right:52px;top:-9px;border:10px solid transparent;border-top:0;border-bottom-color:var(--ink)}
+.rb b{text-decoration:underline;text-underline-offset:3px}
+.home-grid .rb+.sub{margin-top:18px}
+@keyframes rbin{from{opacity:0;transform:translateY(10px) scale(.94)}}
+.list button.isnew{box-shadow:inset 0 0 0 2px var(--acc);background:color-mix(in srgb,var(--acc) 9%,transparent)}
+[data-t]>span:first-of-type{display:flex;align-items:center;gap:10px}
+.list button span.nw{flex:none;display:inline-flex;align-items:center;height:22px;padding:0 10px 1px;line-height:1;background:var(--acc);color:var(--bg);border-radius:99px;font-size:12px;font-weight:700}
+.list button,.nw,.rb{transition:opacity .5s,box-shadow .5s,background-color .5s}
+.happy .rb,.happy .nw{opacity:0;animation:none}
+.happy .list button.isnew{box-shadow:none;background:transparent}
+.happy .eo{animation:none;opacity:0}.happy .eh{animation:none;opacity:1}
 </style>
 </head>
 <body>
@@ -210,6 +238,11 @@ const G=[["Bonjour","Добрый день"],["Ça va ?","Как дела?"],["E
 const phrases=G.map(([f,r])=>[`«${f}» по-русски?`,...pick(r,G.map(x=>x[1]))]).filter(q=>!nouns.some(n=>n[0]===q[0]));
 const SETS={"📚 Существительные":[...nouns,...phrases,...Q.slice(13,20),...Q.slice(25)],"🏃 Глаголы":[...verbs,...Q.slice(0,13),...Q.slice(20,22)],"🔢 Числа":[...nums,...Q.slice(22,25)]};
 const ALL=Object.values(SETS).flat();
+// тексты блока 3 и квизы по ним
+const TX=[["Une journée à la maison", "День дома", "Bonjour ! Je m’appelle Lucas. J’ai vingt ans et j’habite à Lyon. Le matin, je me lève à sept heures. Je prends une douche, je m’habille et je prends mon petit déjeuner. Je bois un café et je mange du pain. Ensuite, je travaille sur mon ordinateur. À midi, je déjeune avec mon ami Paul. Nous mangeons une salade et des pâtes. L’après-midi, j’étudie le français et je lis un livre. Le soir, je regarde un film ou j’écoute de la musique. Je me couche à onze heures.", "Здравствуйте! Меня зовут Люка. Мне двадцать лет, и я живу в Лионе. Утром я встаю в семь часов. Я принимаю душ, одеваюсь и завтракаю. Я пью кофе и ем хлеб. Потом я работаю за компьютером. В полдень я обедаю с другом Полем. Мы едим салат и макароны. Днём я учу французский и читаю книгу. Вечером я смотрю фильм или слушаю музыку. Я ложусь спать в одиннадцать часов."], ["Ma journée de travail", "Мой рабочий день", "Bonjour ! Je m’appelle Paul. Tous les jours, je me réveille à sept heures. Je me lève à sept heures et quart, puis je prends une douche. Ensuite, je m’habille et je prends mon petit déjeuner : un café, du pain et de la confiture. À huit heures, je sors de la maison et je prends le bus pour aller au travail. Mon trajet dure trente minutes. Je commence à travailler à neuf heures. À midi et demi, je déjeune avec mes collègues. Je travaille jusqu’à dix-sept heures. Après le travail, je rentre chez moi. Je prépare le dîner et je mange à dix-neuf heures trente. Le soir, je regarde un film ou j’écoute de la musique. Je me couche à onze heures.", "Здравствуйте! Меня зовут Поль. Каждый день я просыпаюсь в семь часов. Я встаю в четверть восьмого, потом принимаю душ. Затем я одеваюсь и завтракаю: кофе, хлеб и варенье. В восемь часов я выхожу из дома и еду на работу на автобусе. Дорога занимает тридцать минут. Я начинаю работать в девять часов. В половине первого я обедаю с коллегами. Я работаю до семнадцати часов. После работы я возвращаюсь домой. Я готовлю ужин и ем в девятнадцать тридцать. Вечером я смотрю фильм или слушаю музыку. Я ложусь спать в одиннадцать часов."], ["Les vêtements de Pauline", "Одежда Полины", "Bonjour ! Je m’appelle Pauline. Aujourd’hui, il fait froid et il pleut. Je regarde dans mon armoire. Pour aller à l’université, je mets un pull gris, un pantalon noir et un manteau bleu. Aux pieds, je porte des chaussures noires et des chaussettes chaudes. Je prends aussi une écharpe verte et un parapluie. Le week-end, quand il fait chaud, je préfère porter un t-shirt blanc, une jupe légère et des baskets. J’aime beaucoup les robes d’été.", "Здравствуйте! Меня зовут Полина. Сегодня холодно и идёт дождь. Я смотрю в свой шкаф. Чтобы пойти в университет, я надеваю серый свитер, чёрные брюки и синее пальто. На ногах у меня чёрная обувь и тёплые носки. Ещё я беру зелёный шарф и зонт. В выходные, когда жарко, я предпочитаю белую футболку, лёгкую юбку и кроссовки. Я очень люблю летние платья."], ["Les saisons de l’année", "Времена года", "Il y a quatre saisons dans l’année. Ce sont : l’hiver, le printemps, l’été et l’automne. Quel temps fait-il en hiver ? L’hiver commence en décembre et finit en mars. En hiver il fait froid et quelquefois il neige. Quel temps fait-il au printemps ? Le printemps commence en mars et finit en juin. Au printemps il fait beau et il pleut souvent. Quel temps fait-il en été ? L’été commence en juin et finit en septembre. En été il fait beau, il fait chaud et il ne pleut pas. Le soleil brille et le ciel est bleu. En été, les vacances commencent. L’automne commence en septembre et finit en décembre. En automne il fait beau et quelquefois il pleut. Il fait du vent. Il fait du brouillard.", "В году четыре времени года. Это зима, весна, лето и осень. Какая погода зимой? Зима начинается в декабре и заканчивается в марте. Зимой холодно, и иногда идёт снег. Какая погода весной? Весна начинается в марте и заканчивается в июне. Весной хорошая погода и часто идёт дождь. Какая погода летом? Лето начинается в июне и заканчивается в сентябре. Летом погода хорошая, жарко и нет дождя. Светит солнце, и небо голубое. Летом начинаются каникулы. Осень начинается в сентябре и заканчивается в декабре. Осенью погода хорошая, иногда идёт дождь. Ветрено. Туманно."], ["Ma ville natale est Almaty", "Мой родной город Алматы", "Ma ville natale est Almaty. C’est une grande et belle ville du Kazakhstan. Elle se trouve au sud-est du pays. Almaty est entourée de montagnes magnifiques. Dans ma ville il y a de beaux parcs, des musées, des magasins et des restaurants. On peut se promener dans les rues et profiter de la nature. En hiver, il fait froid et il neige souvent. En été, il fait chaud et le temps est agréable. Les habitants d’Almaty sont accueillants et sympathiques. J’aime cette ville parce qu’elle est belle, moderne et calme dans certains quartiers. J’aime aussi ses paysages et ses montagnes. Pour moi, Almaty est une ville spéciale, parce que c’est ma ville natale. J’en garde de beaux souvenirs et je suis heureuse de parler de ma ville.", "Мой родной город — Алматы. Это большой и красивый город Казахстана. Он находится на юго-востоке страны. Алматы окружён великолепными горами. В моём городе есть красивые парки, музеи, магазины и рестораны. Можно гулять по улицам и наслаждаться природой. Зимой холодно и часто идёт снег. Летом жарко, погода приятная. Жители Алматы гостеприимные и приветливые. Я люблю этот город, потому что он красивый, современный и спокойный в некоторых районах. Ещё я люблю его пейзажи и горы. Для меня Алматы — особенный город, потому что это мой родной город. У меня о нём прекрасные воспоминания, и я рада рассказать о своём городе."], ["Ma famille", "Моя семья", "Je m’appelle Madina. J’habite à Almaty. Mon nom de famille est Moukhtar. J’ai vingt ans. Je suis née le 5 mai 1994 à Almaty. Je suis étudiante. Je fais mes études à l’université, à la faculté des relations internationales. Maintenant, je vais présenter tous les membres de ma famille. Ma famille est nombreuse. Elle se compose de neuf personnes. Ce sont : mon grand-père, ma grand-mère (mes grands-parents), mon père, ma mère (mes parents), mon frère aîné et mon frère cadet, ma sœur aînée et ma sœur cadette et moi. J’ai encore des oncles, des tantes, des cousins et des cousines. Mais ils n’habitent pas avec nous. Ils habitent à Astana. Mes grands-parents ne travaillent pas, ils sont vieux. Mon père travaille à l’usine, il est ouvrier. Ma mère travaille à l’école, elle est professeur de français. Mes frères cadets sont écoliers. J’aime beaucoup ma famille.", "Меня зовут Мадина. Я живу в Алматы. Моя фамилия Мухтар. Мне двадцать лет. Я родилась 5 мая 1994 года в Алматы. Я студентка. Я учусь в университете на факультете международных отношений. Сейчас я представлю всех членов моей семьи. Семья у меня большая. В ней девять человек. Это дедушка, бабушка, папа, мама, старший и младший братья, старшая и младшая сёстры и я. Ещё у меня есть дяди, тёти, двоюродные братья и сёстры. Но они живут не с нами. Они живут в Астане. Бабушка и дедушка не работают, они пожилые. Отец работает на заводе, он рабочий. Мама работает в школе учительницей французского. Мои младшие братья — школьники. Я очень люблю свою семью."], ["Mon matin", "Моё утро", "Bonjour ! Je m’appelle Léa. J’ai dix-huit ans et j’habite à Paris. Le matin, je me réveille à sept heures. Je prends une douche, je m’habille et je prends mon petit déjeuner. Je bois un café et je mange un croissant. Ensuite, je prends le métro pour aller à l’université. J’étudie la langue française. J’aime beaucoup le français. À midi je déjeune avec mes amis à la cafétéria. L’après-midi, je vais à la bibliothèque. Après les cours, je rentre chez moi. Je prépare le dîner et je mange à dix-neuf heures trente. Le soir, je regarde un film ou j’écoute de la musique. Je me couche à onze heures.", "Здравствуйте! Меня зовут Леа. Мне восемнадцать лет, и я живу в Париже. Утром я просыпаюсь в семь часов. Я принимаю душ, одеваюсь и завтракаю. Я пью кофе и ем круассан. Потом я еду на метро в университет. Я изучаю французский язык. Я очень люблю французский. В полдень я обедаю с друзьями в кафетерии. Днём я иду в библиотеку. После занятий я возвращаюсь домой. Я готовлю ужин и ем в девятнадцать тридцать. Вечером я смотрю фильм или слушаю музыку. Я ложусь спать в одиннадцать часов."], ["Ma routine quotidienne", "Мой распорядок дня", "Bonjour ! Je m’appelle Pauline. Le matin, je me réveille à 7h30 et je me lève à 7h45. Je prends une douche, je m’habille et je prends mon petit déjeuner. À 8h30, je pars au travail. Je prends le bus pour aller au travail. Mon trajet dure trente minutes. Je commence à travailler à neuf heures. Le soir, je rentre à 19h00, je dîne, je regarde un peu la télévision ou je lis un livre. Je me couche vers 23h00.", "Здравствуйте! Меня зовут Полина. Утром я просыпаюсь в 7:30 и встаю в 7:45. Я принимаю душ, одеваюсь и завтракаю. В 8:30 я ухожу на работу. Я еду на работу на автобусе. Дорога занимает тридцать минут. Я начинаю работать в девять часов. Вечером я возвращаюсь в 19:00, ужинаю, немного смотрю телевизор или читаю книгу. Я ложусь спать около 23:00."], ["La France", "Франция", "La France est un grand pays en Europe. Le pays est bordé par l’océan Atlantique, la mer Méditerranée et plusieurs pays voisins comme l’Espagne, l’Italie, l’Allemagne et la Belgique. Le pays est célèbre pour sa culture, sa cuisine et ses monuments. En France on parle français. Les Français aiment le pain frais, le fromage, le vin et le café. Paris est la capitale de la France. C’est une ville très belle et romantique. À Paris il y a beaucoup de monuments célèbres. La tour Eiffel est le symbole de Paris. Le 14 juillet est la fête nationale de la France. Ce jour-là les Français célèbrent la prise de la Bastille en 1789. Le matin, il y a un grand défilé militaire à Paris, sur les Champs-Élysées. Il y a aussi de la musique et des bals populaires dans les rues. C’est une grande fête. La devise officielle de la République française est « Liberté, Égalité, Fraternité ». Beaucoup de touristes visitent la France chaque année. J’aime beaucoup Paris !", "Франция — большая страна в Европе. Она омывается Атлантическим океаном и Средиземным морем и граничит с несколькими странами: Испанией, Италией, Германией и Бельгией. Страна знаменита своей культурой, кухней и памятниками. Во Франции говорят по-французски. Французы любят свежий хлеб, сыр, вино и кофе. Париж — столица Франции. Это очень красивый и романтичный город. В Париже много знаменитых памятников. Эйфелева башня — символ Парижа. 14 июля — национальный праздник Франции. В этот день французы отмечают взятие Бастилии в 1789 году. Утром в Париже на Елисейских Полях проходит большой военный парад. На улицах также звучит музыка и устраивают танцы. Это большой праздник. Официальный девиз Французской Республики — «Свобода, Равенство, Братство». Каждый год Францию посещает много туристов. Я очень люблю Париж!"], ["Ma journée", "Мой день", "Bonjour ! Je m’appelle Léa. J’ai vingt-deux ans et j’habite à Lyon. Le matin, je me réveille à sept heures. Je bois un café et je mange une tartine. À huit heures, je prends le bus pour aller à l’université. J’étudie l’histoire. À midi je déjeune avec mes amis à la cafétéria. L’après-midi, j’ai des cours ou je vais à la bibliothèque. Le soir, je rentre chez moi, je prépare le dîner et je regarde un film. J’aime beaucoup ma vie à Lyon !", "Здравствуйте! Меня зовут Леа. Мне двадцать два года, и я живу в Лионе. Утром я просыпаюсь в семь часов. Я пью кофе и ем бутерброд. В восемь часов я еду на автобусе в университет. Я изучаю историю. В полдень я обедаю с друзьями в кафетерии. Днём у меня занятия или я иду в библиотеку. Вечером я возвращаюсь домой, готовлю ужин и смотрю фильм. Я очень люблю свою жизнь в Лионе!"]];
+const sent=t=>t.match(/[^.!?]+[.!?]+[»]?/g).map(x=>x.trim());
+const PAIRS=TX.map(([n,r,f,t])=>{const F=sent(f),R=sent(t);return F.map((x,i)=>[x,R[i]])});
+const TQ=PAIRS.map(P=>P.filter(([f])=>f.split(' ').length>2).map(([f,r])=>[`Переведи: «${f}»`,...pick(r,P.map(x=>x[1]))]));
 // мини-объяснения после ошибки
 const WHY={};
 V.forEach(([v,ru,f])=>{const F=f.split(' ');
@@ -252,12 +285,13 @@ G.forEach(([f,r])=>{WHY[`«${f}» по-русски?`]??=`${f} = ${r}`});
 ].forEach((t,i)=>WHY[Q[i][0]]=t);
 // сначала вопросы, которые показывались реже всего, среди равных случайно
 const fresh=(pool,n)=>mix(pool).sort((a,b)=>(shown[a[0]]||0)-(shown[b[0]]||0)).slice(0,n);
+PAIRS.flat().forEach(([f,r])=>{WHY[`Переведи: «${f}»`]=`${f} — ${r}`});
 // в большой кнопке половина раунда всегда из вопросника
-const big=()=>mix([...fresh(Q,5),...fresh(ALL.filter(q=>!Q.includes(q)),5)]);
+const big=()=>mix([...fresh(Q,8),...fresh(ALL.filter(q=>!Q.includes(q)),7)]);
 const any=a=>a[Math.random()*a.length|0];
 const HI=["Круассан сам себя не выучит 🥐","Жёсткий план: на лайте зайти, на Bon выйти 😎","Ойбай, экзамен скоро! Без паники, по 10 вопросиков 🫡","TikTok подождёт, être не подождёт 📵","Je suis готов? Сейчас проверим 👀"];
-const YES=["Красавчик! Почти парижанин 🇫🇷","Харош! Преподша будет в шоке 😎","Bravo! Это было на лайте ✨","Мощно! Эйфелева башня одобряет 🗼","Жиесть, ты машина 🤖","Très bien! Круассан твой 🥐","Оп-па, в яблочко 🎯","Аура растёт на глазах ✨","Magnifique! Как по маслу 🧈","Сотка уже рядом 💯","Уважение, mon ami 🤝","Ты что, шпаргалка ходячая? 👀"];
-const NO=["Ойбай 🙈 Ничего, он ещё вернётся","Мимо! Круассан в шоке 🥐","Не Bon… пока что 😅","Спокойно, лучше ошибиться сегодня, чем завтра 🫡"];
+const YES=["Красавчик! Почти парижанин 🇫🇷","Харош! Преподша будет в шоке 😎","Bravo! Это было на лайте ✨","Мощно! Эйфелева башня одобряет 🗼","Жесть, ты машина 🤖","Très bien! Круассан твой 🥐","Оп-па, в яблочко 🎯","Аура растёт на глазах ✨","Magnifique! Как по маслу 🧈","Сотка уже рядом 💯","Уважение, mon ami 🤝","Ты что, шпаргалка ходячая? 👀"];
+const NO=["Ладно, Иван Золо умный 🤓","Ahh… almost, almost 😮‍💨","Не сдавайся! 💪"];
 const EXAM=Date.parse('2026-12-23T16:00:00+05:00');
 function tick(){
  const box=document.getElementById('timer');if(!box)return;
@@ -290,63 +324,90 @@ function toast(big,text){
  const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
  d.innerHTML=(big?`<b>${big}</b>`:'')+`<span>${text}</span>`;document.body.append(d);setTimeout(()=>d.remove(),1600);
 }
-function confetti(){
- for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';
-  e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 90% 60%);animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.5}s`;
-  document.body.append(e);setTimeout(()=>e.remove(),4500)}
+// французский салют из точки под цифрой страйка
+function salute(count){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const E=['🥐','🗼','🥖','🧀','✨','🎯'],far=Math.min(innerWidth*.55,320);
+ for(let i=0;i<count;i++){const e=document.createElement('i'),g=i/count*6.283,r=far*(.4+Math.random()*.6),x=Math.cos(g)*r,y=Math.sin(g)*r;
+  e.className='boom';e.textContent=E[i%E.length];e.style.fontSize=20+Math.random()*18+'px';document.body.append(e);
+  e.animate([{transform:'translate(0,0) scale(.3)',opacity:1},{transform:`translate(${x}px,${y}px) rotate(${Math.random()*360}deg)`,opacity:1,offset:.7},{transform:`translate(${x}px,${y+70}px)`,opacity:0}],{duration:1400,easing:'cubic-bezier(.2,.7,.3,1)',fill:'both'}).onfinish=()=>e.remove()}
 }
 function effects(ok,n,had){
  stage(n);
  if(!ok){view.classList.remove('shake');void view.offsetWidth;if(shaking)view.classList.add('shake');if(had>=3)toast('',any(OOPS));return}
  const key=n%10===0?10:n;
- if(MEME[key])toast('СТРАЙК ×'+n,any(MEME[key]));
- if(n%10===0)confetti();
+ if(MEME[key]){toast('СТРАЙК ×'+n,any(MEME[key]));salute(n%10===0?60:30)}
 }
 function home(){
  stage(0);
- const wrong=ALL.filter(q=>miss[q[0]]);
+ const isNew=!get('bon-new-texts',false);
+ const wrong=[...new Map([...ALL,...TQ.flat()].filter(q=>miss[q[0]]).map(q=>[q[0],q])).values()];
  const known=ALL.filter(q=>done_q[q[0]]&&!miss[q[0]]).length,pct=Math.floor(known/ALL.length*100);
- const ICONS=['<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'];
+ const ICONS=['<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path M9 9l6 6M15 9l-6 6"/></svg>','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>'];
  const row=(k,i,name,end)=>`<button data-k="${k}" ${end===0?'disabled':''}>${ICONS[i]}<span>${name}</span>${i<3?'<span aria-hidden="true">›</span>':`<span class="badge">${end}</span>`}</button>`;
  view.innerHTML=`<div class="home-grid"><section><svg class="orb" width="124" height="91" viewBox="0 0 150 110" aria-hidden="true"><rect width="150" height="110" rx="44" fill="#7b1631"/><rect x="12" y="14" width="126" height="82" rx="34" fill="#160a10"/><g class="ep"><g class="eo"><rect class="ee" x="33" y="30" width="34" height="46" rx="16" fill="#fff"/><rect class="ee" x="83" y="30" width="34" height="46" rx="16" fill="#fff"/></g><g class="eh" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M36 60q14-24 28 0"/><path d="M86 60q14-24 28 0"/></g></g></svg>
  <h1 class="home">Сдам<br>на <em>100</em></h1>
+ ${isNew?'<button class="rb" data-new>Psst! Я принёс тебе <b>тексты</b> с переводом и квизом. Жми сюда 👇</button>':''}
  <p class="sub" lang="kk"><b>Әрқашан жақсылық жасаңдар!</b></p>
  <p class="hi">Salut, <b>${esc(nick)}</b>! ${any(HI)}</p>
- <div class="clock"><small>До экзамена · завтра 16:00</small><div id="timer" role="timer"></div></div>
+ <div class="clock"><small>До экзамена · сегодня 16:00</small><div id="timer" role="timer"></div></div>
  <button class="go" data-k="big">Начать тест →</button><p class="mute" lang="kk">Емтиханда сәттілік!</p></section><section>
- <div class="list">${Object.keys(SETS).map((k,i)=>row(k,i,k.slice(k.indexOf(' ')+1))).join('')}${row('miss',3,'Мои ошибки',wrong.length)}</div>
+ <div class="list">${Object.keys(SETS).map((k,i)=>row(k,i,k.slice(k.indexOf(' ')+1))).join('')}<button data-t${isNew?' class="isnew"':''}>${ICONS[4]}<span>Тексты${isNew?'<span class="nw">новое</span>':''}</span><span aria-hidden="true">›</span></button>${row('miss',3,'Мои ошибки',wrong.length)}</div>
  <div class="prog"><span>Путь к 100</span><span>${pct} / 100</span></div><div class="bar"><i style="width:${pct}%"></i></div>
  <p class="mute">${pct>=100?'100 из 100. Преподша в шоке 😎':'Отвечай верно, и шкала растёт'}</p>
 </section></div>`;
  tick();
+ // при первом нажатии робот радуется, метка гаснет, потом открываются тексты
+ const open=()=>{if(!isNew)return texts();put('bon-new-texts',true);const g=$('.home-grid');if(!g||g.classList.contains('happy'))return;g.classList.add('happy');setTimeout(()=>{if(g.isConnected)texts()},900)};
+ view.querySelectorAll('[data-t],[data-new]').forEach(b=>b.onclick=open);
  view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
-  play(k==='miss'?wrong:k==='big'?big():fresh(SETS[k],10),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1))});
+  play(k==='miss'?wrong:k==='big'?big():fresh(SETS[k],SETS[k].length),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1),k in SETS)});
 }
-function play(list,name){
- const queue=mix(list),seen=new Set();let i=0,first=0,points=0,streak=0;
+function texts(){
+ view.innerHTML=`<h1>Тексты</h1><p class="mute">Прочитай, переведи и пройди квиз</p><div class="list">${TX.map((t,i)=>`<button data-i="${i}"><span>${t[0]}<small>${t[1]}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div><button id="h">‹ В меню</button>`;
+ view.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>read(+b.dataset.i));
+ $('#h').onclick=home;scrollTo(0,0);
+}
+function read(n){
+ const [title]=TX[n];
+ view.innerHTML=`<h1 class="tt" lang="fr">${title}</h1><div class="card txt" lang="fr">${PAIRS[n].map(([f],i)=>`<span role="button" tabindex="0" aria-pressed="false" data-s="${i}">${f}</span>`).join(' ')}</div>
+ <div class="dock"><p class="tr" aria-live="polite"></p><div class="row"><button id="h" aria-label="К текстам" title="К текстам">‹</button><button id="say" aria-label="Прослушать" title="Прослушать">🔊</button><button id="quiz" class="go">Квиз по тексту →</button></div></div>`;
+ const spans=view.querySelectorAll('[data-s]');
+ spans.forEach(s=>{
+  s.onclick=()=>{const on=!s.classList.contains('on');spans.forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed',false)});s.classList.toggle('on',on);s.setAttribute('aria-pressed',on);$('.tr').textContent=on?PAIRS[n][s.dataset.s][1]:''};
+  s.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();s.click()}};
+ });
+ $('#say').onclick=()=>{if(!window.speechSynthesis)return;if(speechSynthesis.speaking)return speechSynthesis.cancel();PAIRS[n].forEach(([f])=>{const u=new SpeechSynthesisUtterance(f);u.lang='fr-FR';u.rate=.85;speechSynthesis.speak(u)})};
+ const stop=()=>window.speechSynthesis&&speechSynthesis.cancel();
+ $('#quiz').onclick=()=>{stop();play(fresh(TQ[n],8),title);scrollTo(0,0)};
+ $('#h').onclick=()=>{stop();texts()};scrollTo(0,0);
+}
+function play(list,name,ordered){
+ const queue=ordered?list:mix(list),seen=new Set();let i=0,first=0,streak=0,next;
  (function show(){
   if(i>=queue.length)return done();
   const q=queue[i],right=q[1];
   if(!seen.has(q[0])){shown[q[0]]=(shown[q[0]]||0)+1;put('bon-shown',shown)}
-  view.innerHTML=`<div class="hud"><span>🔥 ${streak}</span><span>${i+1}/${queue.length}</span></div><div class="bar"><i style="width:${i/queue.length*100}%"></i></div><div class="play"><div class="q">${q[0]}</div><p id="pr" aria-live="polite"></p></div><div id="o"></div><p class="mute keys">Клавиши 1–4: ответ · Enter: дальше</p><div id="n" aria-live="polite"></div><button id="x">✕ В меню</button>`;
-  $('#x').onclick=home;
+  view.innerHTML=`<div class="hud"><span>🔥 ${streak}</span><span>${i+1}/${queue.length}</span></div><div class="bar"><i style="width:${i/queue.length*100}%"></i></div><div class="play"><div class="q">${q[0]}</div><p id="pr" aria-live="polite"></p></div><div id="o"></div><p class="mute keys">Клавиши 1–4: ответ · Enter: далее</p><div id="n" aria-live="polite"></div><button id="x">✕ В меню</button>`;
+  $('#x').onclick=()=>{clearTimeout(next);home()};
+  $('#o').classList.toggle('long',q.slice(1).some(a=>a.length>24));view.querySelector('.play').classList.toggle('longq',q[0].length>45);
   mix(q.slice(1)).forEach((a,n)=>{const b=document.createElement('button');b.className='a c'+n;b.textContent=a;b.onclick=()=>{
    view.querySelectorAll('.a').forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add('ok')});
    const k=q[0],fresh=!seen.has(k),had=streak;seen.add(k);
-   if(a===right){streak++;points+=100+Math.min(streak-1,5)*20;if(fresh)first++;if(miss[k]&&!--miss[k])delete miss[k]}
+   if(a===right){streak++;if(fresh)first++;if(miss[k]&&!--miss[k])delete miss[k]}
    else{b.classList.add('bad');streak=0;miss[k]=2}
    put('bon-miss2',miss);
    if(a===right){done_q[k]=1;put('bon-done',done_q)}
    play_fx(a!==right?'bad':streak%5===0?'horn':'ok');
    effects(a===right,streak,had);
-   if(miss[k])queue.splice(Math.min(i+3,queue.length),0,q);
    $('#pr').textContent=any(a===right?YES:NO);$('#pr').className=a===right?'praise':'praise oops';
-   $('#n').innerHTML=(a!==right&&WHY[k]?`<div class="why"><b>💡 Подсказка</b>${WHY[k]}</div>`:'')+'<button>Дальше →</button>';
-   $('#n button').onclick=()=>{i++;show()}};$('#o').append(b)});
+   if(a===right){next=setTimeout(()=>{i++;show()},1100);return}
+   $('#n').innerHTML=(WHY[k]?`<div class="why"><b>💡 Подсказка</b>${WHY[k]}</div>`:'')+'<button>Далее →</button>';
+   $('#n button').onclick=()=>{i++;show();scrollTo(0,0)}};$('#o').append(b)});
  })();
  function done(){
   play_fx('win');
-  view.innerHTML=`<div class="big">${first===list.length?'🏆':'🎉'}</div><h1>${first} из ${list.length}</h1><div class="card"><div class="q">${esc(nick)}, ${points} очков</div><p class="mute">${first===list.length?"Всё, можно идти преподавать французский 😎":first>=list.length*.7?"Уже почти Bon. Ещё раундик?":"Круассан верит в тебя. Жми «Мои ошибки» 🥐"}</p><button id="h">В меню</button></div>`;
+  view.innerHTML=`<div class="big">${first===list.length?'🏆':'🎉'}</div><div class="card"><div class="q">${esc(nick)}, правильно ${first} из ${list.length}</div><p class="mute">${first===list.length?"Всё, можно идти преподавать французский 😎":first>=list.length*.7?"Уже почти Bon. Ещё раундик?":"Круассан верит в тебя. Жми «Мои ошибки» 🥐"}</p><button id="h">В меню</button></div>`;
   $('#h').onclick=home;
  }
 }
