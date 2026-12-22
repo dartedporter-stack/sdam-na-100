@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Сдам на 100 — тренажёр A1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,800&family=Onest:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#0e0e10;--card:#17171a;--ink:#f4f4f5;--mute:#a1a1aa;--line:#2c2c31;--btn:#1c1c20;--edge:#303038;--blue:#4c6fff;--pink:#ff5ca8;--num:#8ea4ff;color-scheme:dark}
+:root[data-mode="light"]{--bg:#fff;--card:#fff;--ink:#14193a;--mute:#5d6280;--line:#e6e8f2;--btn:#f6f7fc;--edge:#d6d9ea;--blue:#2743c9;--pink:#d42f6f;--num:#2743c9;color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.4 Onest,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:6px 18px 40px}
+.top{max-width:520px;margin:0 auto;padding:12px 18px 0;display:flex;justify-content:space-between;align-items:center}
+.flag{display:flex;gap:4px}.flag i{width:24px;height:6px;border-radius:3px;background:var(--blue)}.flag i+i{background:var(--line)}.flag i+i+i{background:var(--pink)}
+h1{text-align:center;margin:6px 0;font:italic 800 42px/1.25 'Playfair Display',serif}
+h1 span{background:linear-gradient(90deg,#4c6fff,#a259e6,#ff5ca8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.big{font-size:56px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+button{display:block;width:100%;font-family:inherit;font-weight:700;font-size:17px;line-height:1.3;color:var(--ink);background:var(--btn);border:1px solid var(--edge);border-radius:18px;padding:15px;margin-top:13px;box-shadow:0 4px 0 var(--edge);cursor:pointer;transition:transform .08s,box-shadow .08s}
+button:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+button:disabled{cursor:default;opacity:.45}
+.top button{width:auto;margin:0;padding:8px 14px;font-size:14px}
+button.go,#n button,form button,#s{background:linear-gradient(100deg,#2743c9,#5b3cc0);color:#fff;border:0;box-shadow:0 5px 0 #18257a}
+button.go{font-size:23px;padding:22px}
+button small{display:block;font-size:13px;opacity:.9}
+.c0{border-left:5px solid var(--blue)}.c1{border-left:5px solid var(--pink)}.c2{border-left:5px solid var(--blue)}.c3{border-left:5px solid var(--pink)}
+button.ok{background:#1f9d63;border-color:#1f9d63;color:#fff;box-shadow:0 4px 0 #12663f;opacity:1}
+button.bad{background:#d42f55;border-color:#d42f55;color:#fff;box-shadow:0 4px 0 #8d1c36;opacity:1}
+input,textarea{width:100%;font:inherit;color:inherit;background:transparent;border:2px solid var(--edge);border-radius:16px;padding:13px;text-align:center}
+.q{font-size:23px;font-weight:800;text-align:center;margin:14px 0}
+.mute{color:var(--mute);font-size:14px;text-align:center}
+.hud{display:flex;justify-content:space-between;font-weight:800;margin-top:8px}
+.bar{height:10px;background:var(--line);border-radius:9px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#4c6fff,#ff5ca8)}
+.hero{text-align:center;margin:12px 0;padding:10px 0 4px;border-bottom:1px solid var(--line)}
+.lbl{color:var(--mute);font-weight:700;font-size:15px}
+#timer{display:flex;justify-content:center}
+#timer>div:not(.q){flex:1}
+#timer b{display:block;font-size:50px;line-height:1.25;color:var(--num);font-variant-numeric:tabular-nums}
+#timer>div:last-child:not(.q) b{color:var(--pink)}
+#timer span{font-size:12px;color:var(--mute)}
+/* главный экран: чистый минимализм */
+button.go,#n button,form button,#s{background:var(--ink);color:var(--bg);box-shadow:0 5px 0 var(--mute)}
+.c0,.c1,.c2,.c3{border-left:1px solid var(--edge)}
+/* игровой экран вопроса */
+.play{background:#fff;color:#14193a;border-radius:26px;min-height:190px;display:flex;flex-direction:column;justify-content:center;padding:18px;margin-top:14px;border:2px solid var(--line)}
+.play .q{font-size:28px;margin:0}
+#o{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+#o button{margin:0;min-height:130px;border:0;font-size:21px;font-weight:800;color:#0b0d1f;overflow-wrap:anywhere;background:var(--t);box-shadow:0 7px 0 var(--te)}
+#o button:nth-child(1){--t:#4c6fff;--te:#2b43b0}#o button:nth-child(2){--t:#ff5ca8;--te:#b32f6d}#o button:nth-child(3){--t:#ffc93c;--te:#b3861a}#o button:nth-child(4){--t:#3ddbb5;--te:#219b7e}
+#o button:disabled{opacity:.3}
+#o button.ok{opacity:1;background:var(--t);box-shadow:0 7px 0 var(--te);color:#0b0d1f;outline:4px solid var(--ink)}
+#o button.ok::before{content:"✓ "}
+#o button.bad{opacity:.75;background:var(--t);box-shadow:0 7px 0 var(--te);color:#0b0d1f}
+#o button.bad::before{content:"✗ "}
+/* монохром */
+.flag{visibility:hidden}
+h1 span{background:none;color:var(--ink)}
+#timer b,#timer>div:last-child:not(.q) b{color:var(--ink)}
+.bar i{background:var(--ink)}
+input,textarea{caret-color:var(--ink)}
+#o button:nth-child(n){--t:var(--btn);--te:var(--edge);color:var(--ink);border:1px solid var(--edge)}
+#o button.ok:nth-child(n){background:#1f9d63;border-color:#1f9d63;box-shadow:0 7px 0 #12663f;color:#fff;outline:0}
+#o button.bad:nth-child(n){background:#d42f45;border-color:#d42f45;box-shadow:0 7px 0 #8d1c2c;color:#fff}
+#pr{margin:0}
+#pr.praise{align-self:center;text-align:center;margin-top:16px;padding:8px 18px;border-radius:99px;background:#e3f5ec;color:#116b41;font-weight:800;font-size:16px;animation:pop .35s ease-out}
+#pr.praise.oops{background:#fce8ea;color:#a81f33}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.07);opacity:1}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){#pr.praise{animation:none}}
+/* страйки */
+html{background:var(--bg)}body{background:transparent;min-height:100vh}
+:root.night,:root.night[data-mode="light"]{--bg:#0a0a18;--card:#17172a;--ink:#f4f4f5;--mute:#c3c3d6;--line:#303048;--btn:#1c1c2c;--edge:#303048;color-scheme:dark}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.toast{position:fixed;left:0;right:0;top:28%;z-index:5;text-align:center;pointer-events:none;animation:toast 1.5s ease-out forwards}
+.toast b{display:block;font-size:58px;color:#ffd66b;text-shadow:0 4px 0 #000,0 0 28px #ff5ca8}
+.toast span{display:inline-block;background:#000;color:#fff;border-radius:16px;padding:8px 16px;font-weight:800;font-size:20px;max-width:90%}
+@keyframes toast{0%{transform:scale(.3);opacity:0}15%{transform:scale(1.12);opacity:1}25%{transform:scale(1)}80%{opacity:1}100%{transform:translateY(-40px);opacity:0}}
+.conf{position:fixed;top:-20px;width:10px;height:16px;z-index:6;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+@media (prefers-reduced-motion:reduce){.conf,#sky{display:none}.toast{animation:hide 0s 1.5s forwards!important}}
+@keyframes hide{to{visibility:hidden}}
+.top>span:last-child{display:flex;gap:8px;white-space:nowrap}
+/* лёгкий фон: тонкие линии, экран не темнеет */
+#sky{overflow:hidden}
+#sky>div{position:absolute;inset:0;opacity:0;transition:opacity .8s}
+#sky>div.on{opacity:.55}
+#sky i{position:absolute;top:100%;white-space:nowrap;font-family:'Playfair Display',serif;font-weight:800;color:var(--acc);animation:rise 9s linear infinite}
+#sky .l5 i,#sky .l10 i{color:var(--ink)}
+@keyframes rise{to{transform:translateY(calc(-100vh - 60px))}}
+.toast b{color:var(--ink);text-shadow:0 0 18px var(--bg),0 0 8px var(--bg)}
+.toast span{background:var(--ink);color:var(--bg)}
+/* швейцарский минимализм + бордо */
+:root{--acc:#d4587a}
+:root[data-mode="light"]{--bg:#f8f7f5;--card:#fff;--ink:#101014;--mute:#5c5c66;--line:#e6e5e2;--btn:#fff;--edge:#dedcd8;--acc:#7b1631}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+main{position:relative}
+.orb{position:absolute;right:0;top:0;pointer-events:none}
+h1 em{font-style:normal;color:var(--acc)}
+h1{font:800 40px/1.1 Onest,sans-serif}
+h1.home{position:relative;text-align:left;font-size:64px;line-height:.98;letter-spacing:-2px;margin:22px 0 10px}
+.sub{position:relative;margin:0;line-height:1.45}
+.hi{position:relative;font-size:13px;color:var(--mute);max-width:62%;margin:8px 0 0;min-height:36px}
+.clock{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:14px;margin-top:14px}
+.clock small{display:block;font-size:13px;color:var(--mute);margin-bottom:10px}
+.clock #timer{display:flex;gap:10px}
+.clock #timer>div:not(.q){flex:1;background:var(--line);border-radius:16px;padding:10px 0;text-align:center}
+.clock #timer>div:first-child:not(.q){background:var(--acc);color:var(--bg)}
+.clock #timer b,.clock #timer>div:last-child:not(.q) b{font-size:44px;font-weight:800;line-height:1.1;color:inherit}
+.clock #timer span{display:block;font-size:12px;color:inherit}
+.clock #timer .q{flex:1;margin:0}
+button.go,#n button,form button,#s{background:var(--ink);color:var(--bg);border:0;box-shadow:0 4px 0 var(--mute)}
+button.go{font-size:18px;padding:20px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:18px;overflow:hidden}
+.list button{display:flex;align-items:center;gap:18px;margin:0;border:0;border-radius:0;box-shadow:none;background:transparent;padding:16px 20px;text-align:left;font-weight:500}
+.list button+button{border-top:1px solid var(--line)}
+.list button:active:not(:disabled){transform:none;background:var(--line)}
+.list button span:nth-of-type(1){flex:1}
+.badge{background:var(--acc);color:var(--bg);border-radius:12px;padding:1px 12px;font-weight:800}
+.prog{display:flex;justify-content:space-between;font-weight:800;font-size:14px;margin-top:18px}
+.bar i{background:var(--acc)}
+.sign{text-align:center;font-weight:700;font-size:13px;color:var(--mute)}
+.why{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:16px;padding:12px 16px;margin-top:16px;font-size:15px;line-height:1.55}
+.why b{display:block;margin-bottom:2px}
+#o button:disabled:not(.ok):not(.bad){opacity:1;color:var(--edge)}
+@media (max-width:420px){#o button{font-size:18px;padding:10px}}
+.home-grid .orb{top:36px;right:0}
+.ee{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+.ep{animation:look 8s ease-in-out infinite}
+.eo{animation:eyeopen 8s infinite}
+.eh{opacity:0;animation:eyehappy 8s infinite}
+@keyframes blink{0%,44%,50%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}
+@keyframes look{0%,15%,100%{transform:translate(0,0)}22%,40%{transform:translate(-6px,10px)}52%,62%{transform:translate(7px,0)}}
+@keyframes eyeopen{0%,68%,86%,100%{opacity:1}69%,85%{opacity:0}}
+@keyframes eyehappy{0%,68%,86%,100%{opacity:0}69%,85%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ee,.ep,.eo,.eh{animation:none}}
+.home-grid .sub{margin-top:30px}
+.sub small{color:var(--mute)}
+@media (min-width:860px){.home-grid .sub{margin-top:8px}}
+/* телефон и ноутбук */
+section{position:relative}
+.keys{display:none}
+@media (max-width:360px){h1.home{font-size:52px}.orb{width:120px;height:88px}#o button{min-height:110px;font-size:18px}}
+@media (min-width:860px){
+ main,.top{max-width:980px}
+ main>*:not(.home-grid){max-width:640px;margin-left:auto;margin-right:auto}
+ .home-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;align-items:start;padding-top:24px}
+ h1.home{font-size:92px}
+ .list{margin-top:0}
+ .list button{padding:22px 24px}
+ button:hover:not(:disabled){filter:brightness(1.1)}
+ #o button{min-height:110px}
+ .play{min-height:200px}
+ .keys{display:block}
+}
+html{overflow-x:hidden}body{overflow-x:clip}
+@media (min-width:860px){.home-grid .orb{width:172px;height:126px;top:52px}}
+</style>
+</head>
+<body>
+<div class="top"><span class="brand"><svg width="28" height="24" viewBox="0 0 24 20" fill="currentColor" aria-hidden="true"><path d="M12 1L0 7l12 6 10-5v7h2V7zM5 11v5c3 4 11 4 14 0v-5l-7 4z"/></svg> Сдам на 100</span><span><button id="snd" aria-label="Звук"></button> <button id="shk" aria-label="Тряска при ошибке" title="Тряска при ошибке">📳</button> <button id="mode" aria-label="Сменить тему"></button></span></div>
+<div id="sky" aria-hidden="true"><div class="l3"><i style="left:3%;animation-delay:-0.0s;font-size:18px">Bonjour</i><i style="left:72%;animation-delay:-2.3s;font-size:23px">Oui !</i><i style="left:10%;animation-delay:-4.6s;font-size:28px">Merci</i><i style="left:68%;animation-delay:-6.9s;font-size:20px">Bravo</i><i style="left:40%;animation-delay:-0.2s;font-size:25px">Très bien</i><i style="left:2%;animation-delay:-2.5s;font-size:30px">Salut</i></div><div class="l5"><i style="left:55%;animation-delay:-4.8s;font-size:22px">Voilà</i><i style="left:78%;animation-delay:-7.1s;font-size:27px">Super !</i><i style="left:20%;animation-delay:-0.4s;font-size:19px">Génial</i><i style="left:60%;animation-delay:-2.7s;font-size:24px">Magnifique</i><i style="left:4%;animation-delay:-5.0s;font-size:29px">Allez !</i><i style="left:70%;animation-delay:-7.3s;font-size:21px">Parfait</i></div><div class="l7"><i style="left:32%;animation-delay:-0.6s;font-size:26px">Champion</i><i style="left:82%;animation-delay:-2.9s;font-size:18px">100</i><i style="left:14%;animation-delay:-5.2s;font-size:23px">Bon !</i><i style="left:50%;animation-delay:-7.5s;font-size:28px">Chapeau</i><i style="left:74%;animation-delay:-0.8s;font-size:20px">Formidable</i><i style="left:6%;animation-delay:-3.1s;font-size:25px">Excellent</i></div><div class="l10"><i style="left:62%;animation-delay:-5.4s;font-size:30px">C’est ça</i><i style="left:28%;animation-delay:-7.7s;font-size:22px">Incroyable</i><i style="left:45%;animation-delay:-1.0s;font-size:27px">Bien joué</i><i style="left:80%;animation-delay:-3.3s;font-size:19px">Top !</i><i style="left:16%;animation-delay:-5.6s;font-size:24px">Wow</i><i style="left:58%;animation-delay:-7.9s;font-size:29px">100 / 100</i></div></div>
+<main id="view"></main>
+<script>
+const Q=[
+["Nous ___ (faire) nos exercices de français.","faisons","faisez","font","fais"],
+["Tu ___ (vouloir) apprendre une nouvelle langue.","veux","veut","voulez","veulent"],
+["Ils ___ (venir) chez nous le samedi.","viennent","venons","vient","venez"],
+["Je ___ (pouvoir) t’aider après les cours.","peux","peut","pouvons","peuvent"],
+["Nous ___ (rester) à la maison le dimanche.","restons","restez","restent","reste"],
+["Mon frère ___ devenir médecin.","veut","veux","voulons","voulez"],
+["Je ___ de la maison à huit heures.","sors","sort","sortons","sortent"],
+["Je ___ à la bibliothèque.","vais","écris","finis","cherche"],
+["Sur la table ___ des livres.","il y a","donner","aimer","est"],
+["Nous aimons ___ ville natale.","notre","son","votre","ma"],
+["Dans notre Université ___ beaucoup de facultés.","il y a","ont","avons","est"],
+["Comment ___ -vous ?","travaillez","travaillons","travaillent","travaille"],
+["Elle va ___ travail.","au","la","le","à la"],
+["Le contraire de « grand » est…","petit","gros","long","mince"],
+["Mon frère n’est pas gros. Il est…","mince","jeune","grand","blond"],
+["Le contraire de « jeune » est…","vieux","beau","petit","gentil"],
+["Множественное число: le livre","les livres","le livres","les livre","des livre"],
+["Множественное число: la mère","les mères","la mères","les mère","le mères"],
+["Множественное число: le fils","les fils","les filses","les filles","le fils"],
+["Множественное число: le bal","les bals","les baux","les bal","le bals"],
+["Le matin, je ___ à sept heures.","me réveille","me couche","me repose","m’amuse"],
+["Le soir, avant de dormir, je ___","me couche","me lève","me réveille","prends le petit-déjeuner"],
+["« 18 » c’est…","dix-huit","quarante","onze","dix"],
+["« 10 » c’est…","dix","deux","trois","quatre"],
+["100 прописью:","cent","cinq","mille","soixante"],
+["Il neige.","Идёт снег","Идёт дождь","Жарко","Холодно"],
+["Il fait froid.","Холодно","Тепло","Солнечно","Жарко"],
+["Le ciel","Небо","Дождь","Облако","Ветер"]];
+const P=["je","tu","il","nous","vous","ils"];
+const V=[["être","быть","suis es est sommes êtes sont"],["avoir","иметь","ai as a avons avez ont"],["aller","идти","vais vas va allons allez vont"],["faire","делать","fais fais fait faisons faites font"],["venir","приходить","viens viens vient venons venez viennent"],["vouloir","хотеть","veux veux veut voulons voulez veulent"],["pouvoir","мочь","peux peux peut pouvons pouvez peuvent"],["sortir","выходить","sors sors sort sortons sortez sortent"],["prendre","брать","prends prends prend prenons prenez prennent"],["travailler","работать","travaille travailles travaille travaillons travaillez travaillent"],["rester","оставаться","reste restes reste restons restez restent"],["manger","есть (кушать)","mange manges mange mangeons mangez mangent"],["habiter","жить","habite habites habite habitons habitez habitent"]];
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=(right,pool)=>[right,...mix([...new Set(pool)].filter(x=>x!==right)).slice(0,3)];
+const verbs=[];
+V.forEach(([v,ru,f])=>{const F=f.split(' ');
+ verbs.push([`Что значит «${v}»?`,...pick(ru,V.map(x=>x[1]))]);
+ P.forEach((p,i)=>{const pr=p==='je'&&/^[aeiouêéh]/.test(F[i])?'j’':p+' ';verbs.push([`${pr}___ (${v})`,...pick(F[i],[...F,v])])})});
+// слово, перевод
+const N="le livre:книга|la mère:мать|le père:отец|le fils:сын|la fille:дочь, девочка|le frère:брат|la sœur:сестра|la femme:женщина, жена|la famille:семья|la maison:дом|la ville:город|le pays:страна|la montagne:гора|le parc:парк|le musée:музей|le magasin:магазин|le travail:работа|le bus:автобус|le pain:хлеб|le fromage:сыр|le café:кофе|la douche:душ|le manteau:пальто|le pull:свитер|le pantalon:брюки|la jupe:юбка|la robe:платье|les chaussures:туфли, обувь|l’écharpe:шарф|le parapluie:зонт|l’hiver:зима|le printemps:весна|l’été:лето|l’automne:осень|le ciel:небо|le soleil:солнце".split('|').map(x=>x.split(':'));
+const nouns=N.flatMap(([f,r])=>[[`«${f}» по-русски?`,...pick(r,N.map(x=>x[1]))],[`«${r}» по-французски?`,...pick(f,N.map(x=>x[0]))]]);
+const NW="zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt".split(' ').map((w,i)=>[i,w]).concat([[21,"vingt et un"],[30,"trente"],[40,"quarante"],[50,"cinquante"],[60,"soixante"],[70,"soixante-dix"],[80,"quatre-vingts"],[90,"quatre-vingt-dix"],[100,"cent"]]);
+const nums=NW.flatMap(([n,w])=>[[`Как пишется ${n}?`,...pick(w,NW.map(x=>x[1]))],[`Какое это число: «${w}»?`,...pick(String(n),NW.map(x=>String(x[0])))]]);
+const G=[["Bonjour","Добрый день"],["Ça va ?","Как дела?"],["Enchanté(e)","Приятно познакомиться"],["Bonne nuit","Спокойной ночи"],["À demain !","До завтра!"],["Je m’appelle","Меня зовут"],["J’ai une famille","У меня есть семья"],["une femme","женщина, жена"],["un fils","сын"],["sociable","общительный"]];
+const phrases=G.map(([f,r])=>[`«${f}» по-русски?`,...pick(r,G.map(x=>x[1]))]).filter(q=>!nouns.some(n=>n[0]===q[0]));
+const SETS={"📚 Существительные":[...nouns,...phrases,...Q.slice(13,20),...Q.slice(25)],"🏃 Глаголы":[...verbs,...Q.slice(0,13),...Q.slice(20,22)],"🔢 Числа":[...nums,...Q.slice(22,25)]};
+const ALL=Object.values(SETS).flat();
+// мини-объяснения после ошибки
+const WHY={};
+V.forEach(([v,ru,f])=>{const F=f.split(' ');
+ const table=P.map((p,i)=>(p==='je'&&/^[aeiouêéh]/.test(F[i])?'j’':p+' ')+F[i]).join(' · ');
+ WHY[`Что значит «${v}»?`]=`${v} = ${ru}. ${table}`;
+ P.forEach((p,i)=>{const pr=p==='je'&&/^[aeiouêéh]/.test(F[i])?'j’':p+' ';WHY[`${pr}___ (${v})`]=`${v} (${ru}): ${table}`})});
+N.forEach(([f,r])=>{const g=f.startsWith('le ')?' Артикль le: мужской род.':f.startsWith('la ')?' Артикль la: женский род.':'';
+ WHY[`«${f}» по-русски?`]=WHY[`«${r}» по-французски?`]=`${f} = ${r}.${g}`});
+NW.forEach(([n,w])=>{WHY[`Как пишется ${n}?`]=WHY[`Какое это число: «${w}»?`]=`${n} = ${w}`});
+G.forEach(([f,r])=>{WHY[`«${f}» по-русски?`]??=`${f} = ${r}`});
+[
+"С nous глагол faire даёт faisons. Vous faites, ils font.",
+"Vouloir (хотеть): je veux, tu veux, il veut.",
+"Ils + venir = viennent, с двумя n.",
+"Pouvoir (мочь): je peux, tu peux, il peut.",
+"Глагол на -er: с nous окончание -ons, restons.",
+"Mon frère = il, поэтому veut.",
+"Sortir (выходить): je sors, tu sors, il sort.",
+"Je vais à… = я иду в… (глагол aller).",
+"Il y a = «есть, находится». Sur la table il y a des livres: на столе лежат книги.",
+"Nous → notre (наш). Votre = ваш, ma = моя.",
+"Il y a = «есть, имеется» и не меняется по числам.",
+"С vous обычное окончание -ez: travaillez.",
+"à + le = au. Слово travail мужского рода.",
+"grand (большой) ↔ petit (маленький).",
+"gros (толстый) ↔ mince (худой).",
+"jeune (молодой) ↔ vieux (старый).",
+"Во множественном числе le → les, к слову добавляется -s.",
+"Во множественном числе la → les, к слову добавляется -s.",
+"Fils уже кончается на -s, поэтому не меняется: les fils.",
+"Bal — исключение из правила -al → -aux: les bals.",
+"Se réveiller = просыпаться. Se coucher = ложиться спать.",
+"Se coucher = ложиться спать. Se lever = вставать.",
+"dix-huit = 10 + 8.",
+"dix = 10. Deux = 2, trois = 3, quatre = 4.",
+"cent = 100. Cinq = 5, mille = 1000, soixante = 60.",
+"neiger = идти (о снеге). La neige = снег.",
+"Il fait froid = холодно. Il fait chaud = жарко.",
+"le ciel = небо, la pluie = дождь, le nuage = облако, le vent = ветер."
+].forEach((t,i)=>WHY[Q[i][0]]=t);
+// в большой кнопке половина раунда всегда из вопросника
+const big=()=>mix([...mix(Q).slice(0,5),...mix(ALL.filter(q=>!Q.includes(q))).slice(0,5)]);
+const any=a=>a[Math.random()*a.length|0];
+const HI=["Круассан сам себя не выучит 🥐","Жёсткий план: на лайте зайти, на Bon выйти 😎","Ойбай, экзамен скоро! Без паники, по 10 вопросиков 🫡","TikTok подождёт, être не подождёт 📵","Je suis готов? Сейчас проверим 👀"];
+const YES=["Красавчик! Почти парижанин 🇫🇷","Харош! Преподша будет в шоке 😎","Bravo! Это было на лайте ✨","Мощно! Эйфелева башня одобряет 🗼","Жиесть, ты машина 🤖","Très bien! Круассан твой 🥐","Оп-па, в яблочко 🎯","Аура растёт на глазах ✨","Magnifique! Как по маслу 🧈","Сотка уже рядом 💯","Уважение, mon ami 🤝","Ты что, шпаргалка ходячая? 👀"];
+const NO=["Ойбай 🙈 Ничего, он ещё вернётся","Мимо! Круассан в шоке 🥐","Не Bon… пока что 😅","Спокойно, лучше ошибиться сегодня, чем завтра 🫡"];
+const EXAM=Date.parse('2026-12-23T16:00:00+05:00');
+function tick(){
+ const box=document.getElementById('timer');if(!box)return;
+ let t=Math.floor((EXAM-Date.now())/1000);
+ if(t<=0){box.innerHTML='<div class="q">Время экзамена! Ни пуха 🍀</div>';return}
+ const h=Math.floor(t/3600),m=Math.floor(t/60)%60,sec=t%60;
+ const word=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
+ box.innerHTML=[[h,word(h,'час','часа','часов')],[m,word(m,'минута','минуты','минут')],[sec,word(sec,'секунда','секунды','секунд')]].map(([n,l])=>`<div><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
+}
+setInterval(tick,1000);
+
+const view=document.getElementById('view'),$=s=>view.querySelector(s);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let done_q=get('bon-done',{}),nick=get('bon-nick',''),miss=get('bon-miss2',{});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+
+function login(){
+ view.innerHTML=`<div class="big">🎓</div><h1>Сдам на <em>100</em></h1><p class="mute">Французский на лайте. Почти 😅</p><form class="card"><p class="q">Твоё имя</p><input id="nick" maxlength="20" autocomplete="off" placeholder="напиши сюда" aria-label="Твоё имя"><button>Играть ▶</button><p class="mute">Имя и ошибки хранятся только на твоём устройстве.</p></form>`;
+ $('form').onsubmit=e=>{e.preventDefault();const v=$('#nick').value.trim();if(!v){$('#nick').focus();return}nick=v;put('bon-nick',v);home()};
+}
+// ступени фона: 3 звёзды, 5 город, 7 башня, 10 ракета и салют
+function stage(n){
+  [3,5,7,10].forEach(k=>document.querySelector('#sky .l'+k).classList.toggle('on',n>=k));
+}
+const MEME={3:["Аура +100 ✨","Разогрелся 🔥"],5:["Я тебя могну 🗿","Аура +500 ✨"],6:["SIX… 🤲"],7:["SEVEN! 6-7 🤲","67!!! 🤲"],10:["Тебя не смогнуть 🗿👑","Аура +10000. Легенда 🛐"]};
+const OOPS=["Вот такие дела, собачка 🐶","Минус аура 📉","Вряд ли 🐦"];
+function toast(big,text){
+ document.querySelectorAll('.toast').forEach(e=>e.remove());
+ const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');
+ d.innerHTML=(big?`<b>${big}</b>`:'')+`<span>${text}</span>`;document.body.append(d);setTimeout(()=>d.remove(),1600);
+}
+function confetti(){
+ for(let i=0;i<90;i++){const e=document.createElement('i');e.className='conf';
+  e.style.cssText=`left:${Math.random()*100}vw;background:hsl(${Math.random()*360} 90% 60%);animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.5}s`;
+  document.body.append(e);setTimeout(()=>e.remove(),4500)}
+}
+function effects(ok,n,had){
+ stage(n);
+ if(!ok){view.classList.remove('shake');void view.offsetWidth;if(shaking)view.classList.add('shake');if(had>=3)toast('',any(OOPS));return}
+ const key=n%10===0?10:n;
+ if(MEME[key])toast('СТРАЙК ×'+n,any(MEME[key]));
+ if(n%10===0)confetti();
+}
+function home(){
+ stage(0);
+ const wrong=ALL.filter(q=>miss[q[0]]);
+ const known=ALL.filter(q=>done_q[q[0]]&&!miss[q[0]]).length,pct=Math.floor(known/ALL.length*100);
+ const ICONS=['<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>'];
+ const row=(k,i,name,end)=>`<button data-k="${k}" ${end===0?'disabled':''}>${ICONS[i]}<span>${name}</span>${i<3?'<span aria-hidden="true">›</span>':`<span class="badge">${end}</span>`}</button>`;
+ view.innerHTML=`<div class="home-grid"><section><svg class="orb" width="124" height="91" viewBox="0 0 150 110" aria-hidden="true"><rect width="150" height="110" rx="44" fill="#7b1631"/><rect x="12" y="14" width="126" height="82" rx="34" fill="#160a10"/><g class="ep"><g class="eo"><rect class="ee" x="33" y="30" width="34" height="46" rx="16" fill="#fff"/><rect class="ee" x="83" y="30" width="34" height="46" rx="16" fill="#fff"/></g><g class="eh" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M36 60q14-24 28 0"/><path d="M86 60q14-24 28 0"/></g></g></svg>
+ <h1 class="home">Сдам<br>на <em>100</em></h1>
+ <p class="sub" lang="kk"><b>Әрқашан жақсылық жасаңдар!</b></p>
+ <p class="hi">Salut, <b>${esc(nick)}</b>! ${any(HI)}</p>
+ <div class="clock"><small>До экзамена · завтра 16:00</small><div id="timer" role="timer"></div></div>
+ <button class="go" data-k="big">Начать тест →</button><p class="mute" lang="kk">Емтиханда сәттілік!</p></section><section>
+ <div class="list">${Object.keys(SETS).map((k,i)=>row(k,i,k.slice(k.indexOf(' ')+1))).join('')}${row('miss',3,'Мои ошибки',wrong.length)}</div>
+ <div class="prog"><span>Путь к 100</span><span>${pct} / 100</span></div><div class="bar"><i style="width:${pct}%"></i></div>
+ <p class="mute">${pct>=100?'100 из 100. Преподша в шоке 😎':'Отвечай верно, и шкала растёт'}</p>
+ <p class="sign">Ваш Робин Гуд · Mr. N</p></section></div>`;
+ tick();
+ view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  play(k==='miss'?wrong:k==='big'?big():mix(SETS[k]).slice(0,10),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1))});
+}
+function play(list,name){
+ const queue=mix(list),seen=new Set();let i=0,first=0,points=0,streak=0;
+ (function show(){
+  if(i>=queue.length)return done();
+  const q=queue[i],right=q[1];
+  view.innerHTML=`<div class="hud"><span>🔥 ${streak}</span><span>${i+1}/${queue.length}</span></div><div class="bar"><i style="width:${i/queue.length*100}%"></i></div><div class="play"><div class="q">${q[0]}</div><p id="pr" aria-live="polite"></p></div><div id="o"></div><p class="mute keys">Клавиши 1–4: ответ · Enter: дальше</p><div id="n" aria-live="polite"></div><button id="x">✕ В меню</button>`;
+  $('#x').onclick=home;
+  mix(q.slice(1)).forEach((a,n)=>{const b=document.createElement('button');b.className='a c'+n;b.textContent=a;b.onclick=()=>{
+   view.querySelectorAll('.a').forEach(x=>{x.disabled=true;if(x.textContent===right)x.classList.add('ok')});
+   const k=q[0],fresh=!seen.has(k),had=streak;seen.add(k);
+   if(a===right){streak++;points+=100+Math.min(streak-1,5)*20;if(fresh)first++;if(miss[k]&&!--miss[k])delete miss[k]}
+   else{b.classList.add('bad');streak=0;miss[k]=2}
+   put('bon-miss2',miss);
+   if(a===right){done_q[k]=1;put('bon-done',done_q)}
+   play_fx(a!==right?'bad':streak%5===0?'horn':'ok');
+   effects(a===right,streak,had);
+   if(miss[k])queue.splice(Math.min(i+3,queue.length),0,q);
+   $('#pr').textContent=any(a===right?YES:NO);$('#pr').className=a===right?'praise':'praise oops';
+   $('#n').innerHTML=(a!==right&&WHY[k]?`<div class="why"><b>💡 Подсказка</b>${WHY[k]}</div>`:'')+'<button>Дальше →</button>';
+   $('#n button').onclick=()=>{i++;show()}};$('#o').append(b)});
+ })();
+ function done(){
+  play_fx('win');
+  view.innerHTML=`<div class="big">${first===list.length?'🏆':'🎉'}</div><h1>${first} из ${list.length}</h1><div class="card"><div class="q">${esc(nick)}, ${points} очков</div><p class="mute">${first===list.length?"Всё, можно идти преподавать французский 😎":first>=list.length*.7?"Уже почти Bon. Ещё раундик?":"Круассан верит в тебя. Жми «Мои ошибки» 🥐"}</p><button id="h">В меню</button></div>`;
+  $('#h').onclick=home;
+ }
+}
+function mode(m){document.documentElement.dataset.mode=m;document.getElementById('mode').textContent=m==='light'?'🌙':'☀️';put('bon-mode2',m)}
+document.getElementById('mode').onclick=()=>mode(document.documentElement.dataset.mode==='light'?'dark':'light');
+mode(get('bon-mode2','light'));
+// мемные звуки синтезируются в браузере
+let ac,sound=get('bon-sound',true);
+function tone(f,t,d,type='square',to=f,v=.12){
+ const o=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;
+ o.type=type;o.frequency.setValueAtTime(f,s);o.frequency.exponentialRampToValueAtTime(to,s+d);
+ g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);
+ o.connect(g).connect(ac.destination);o.start(s);o.stop(s+d);
+}
+const FX={
+ ok:[()=>{tone(988,0,.08);tone(1319,.08,.3)},()=>{tone(300,0,.18,'sine',1200,.25);tone(1200,.18,.15,'sine',1500,.2)}],
+ bad:[()=>{[311,294,277].forEach((f,i)=>tone(f,i*.22,.2,'sawtooth'));tone(262,.66,.6,'sawtooth',180)},()=>tone(600,0,.5,'sine',60,.3),()=>{tone(130,0,.18,'sawtooth');tone(98,.2,.35,'sawtooth')}],
+ horn:[()=>[0,.16,.32].forEach((t,i)=>[466,470,587].forEach(f=>tone(f,t,i<2?.12:.55,'sawtooth',f,.07)))],
+ win:[()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,i<3?.14:.6))]
+};
+function play_fx(k){if(!sound)return;try{ac??=new AudioContext();ac.resume();any(FX[k])()}catch(e){}}
+function snd(on){sound=on;put('bon-sound',on);document.getElementById('snd').textContent=on?'🔊':'🔇'}
+document.getElementById('snd').onclick=()=>{snd(!sound);play_fx('ok')};
+snd(sound);
+let shaking=get('bon-shake',true);
+function shk(on){shaking=on;put('bon-shake',on);const b=document.getElementById('shk');b.setAttribute('aria-pressed',on);b.style.opacity=on?1:.35;if(!on)view.classList.remove('shake')}
+document.getElementById('shk').onclick=()=>shk(!shaking);
+shk(shaking);
+// на ноутбуке: клавиши 1–4 выбирают ответ, Enter — дальше
+addEventListener('keydown',e=>{
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,textarea'))return;
+ const a=view.querySelectorAll('.a'),n=view.querySelector('#n button');
+ if('1234'.includes(e.key)&&a[e.key-1])a[e.key-1].click();
+ else if(e.key==='Enter'&&n&&!e.target.closest('button')){e.preventDefault();n.click()}
+});
+nick?home():login();
+</script>
+</body>
+</html>
