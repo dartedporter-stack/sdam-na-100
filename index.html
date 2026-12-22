@@ -197,6 +197,23 @@ button.rb::before{content:"";position:absolute;right:52px;top:-9px;border:10px s
 .happy .eo{animation:none;opacity:0}.happy .eh{animation:none;opacity:1}
 /* жар: чем длиннее серия, тем краснее фон и гуще искры */
 #heat{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+@media (min-width:860px) and (min-height:560px){
+ main,.top{max-width:none;padding-left:clamp(32px,5vw,120px);padding-right:clamp(32px,5vw,120px)}
+ main{padding-bottom:24px}
+ .home-grid{align-items:stretch;gap:clamp(32px,5vw,120px);padding-top:2vh;min-height:calc(100vh - 110px)}
+ .home-grid>section{display:flex;flex-direction:column}
+ .home-grid h1.home{font-size:min(9vw,16vh);letter-spacing:-.03em;margin:0 0 1vh}
+ .home-grid .orb{width:min(13vw,23vh);height:auto;aspect-ratio:150/110;top:5vh}
+ .home-grid .sub{font-size:clamp(17px,2.4vh,26px);margin:1vh 0 0}
+ .home-grid .hi{font-size:clamp(14px,2vh,21px);max-width:none}
+ .home-grid .clock{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:1.5vh}
+ .home-grid .clock #timer>div:not(.q){padding:2vh 0}
+ .home-grid .clock #timer b{font-size:clamp(44px,8vh,104px)!important}
+ .home-grid button.go{font-size:clamp(18px,3vh,30px);padding:2.8vh}
+ .home-grid>section:last-child .list{flex:1;display:flex;flex-direction:column;margin-top:0}
+ .home-grid>section:last-child .list button{flex:1;font-size:clamp(17px,2.8vh,28px);padding:8px clamp(20px,2.5vw,48px)}
+ .home-grid>section:last-child>*:last-child{margin-bottom:14px}
+}
 </style>
 </head>
 <body>
