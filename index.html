@@ -233,6 +233,9 @@ button.rb::before{content:"";position:absolute;right:52px;top:-9px;border:10px s
 .conj div+div{border-top:1px solid var(--line)}
 .conj span{color:var(--mute)}
 .conj b{color:var(--acc)}
+.clock #timer .q.after{text-align:center;font-size:22px;font-weight:800;line-height:1.4;padding:8px 0}
+.after p{margin:8px 0 0;font-size:16px;font-weight:400;color:var(--mute)}
+.fb{display:block;box-sizing:border-box;text-align:center;text-decoration:none;margin-top:12px;padding:20px;border-radius:18px;background:var(--acc);color:var(--bg);font-size:18px;font-weight:700}
 </style>
 </head>
 <body>
@@ -344,10 +347,26 @@ const HI=["Круассан сам себя не выучит 🥐","Жёстк�
 const YES=["Красавчик! Почти парижанин 🇫🇷","Харош! Преподша будет в шоке 😎","Bravo! Это было на лайте ✨","Мощно! Эйфелева башня одобряет 🗼","Жесть, ты машина 🤖","Très bien! Круассан твой 🥐","Оп-па, в яблочко 🎯","Аура растёт на глазах ✨","Magnifique! Как по маслу 🧈","Сотка уже рядом 💯","Уважение, mon ami 🤝","Ты что, шпаргалка ходячая? 👀"];
 const NO=["Ладно, Иван Золо умный 🤓","Ahh… almost, almost 😮‍💨","Не сдавайся! 💪"];
 const EXAM=Date.parse('2026-12-23T16:00:00+05:00');
+// ссылка на Google Форму для отзывов; пока пусто, экран отзывов не показывается
+const FORM='';
+// после 16:00: пожелание удачи, через полтора часа просьба оставить отзыв
+function after(box,passed){
+ const stage=FORM&&passed>=5400?2:1;
+ if(box.dataset.stage==stage)return;box.dataset.stage=stage;
+ const root=box.closest('section')||document,hi=root.querySelector('.hi'),go=root.querySelector('button.go');
+ if(box.previousElementSibling)box.previousElementSibling.style.display='none';
+ if(stage===1){box.innerHTML='<div class="q after">Емтихан уақыты!<br>Сәттілік! 🍀</div>';if(hi)hi.textContent='Бәрі керемет болады 💪';return}
+ box.innerHTML='<div class="q after">Емтихан қалай өтті?<p>Бұл сайт сізге қалай көмектесті? Пікіріңізбен бөлісіңіз</p></div>';
+ if(hi)hi.textContent='Емтихан артта қалды 🎉';
+ if(go&&!root.querySelector('.fb')){
+  go.insertAdjacentHTML('beforebegin',`<a class="fb" href="${FORM}" target="_blank" rel="noopener">💬 Пікір қалдыру →</a>`);
+  if(go.nextElementSibling)go.nextElementSibling.textContent='Рахмет! 🤍';
+ }
+}
 function tick(){
  const box=document.getElementById('timer');if(!box)return;
  let t=Math.floor((EXAM-Date.now())/1000);
- if(t<=0){box.innerHTML='<div class="q">Время экзамена! Ни пуха 🍀</div>';return}
+ if(t<=0){after(box,-t);return}
  const h=Math.floor(t/3600),m=Math.floor(t/60)%60,sec=t%60;
  const word=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c;
  box.innerHTML=[[h,word(h,'час','часа','часов')],[m,word(m,'минута','минуты','минут')],[sec,word(sec,'секунда','секунды','секунд')]].map(([n,l])=>`<div><b>${String(n).padStart(2,'0')}</b><span>${l}</span></div>`).join('');
@@ -413,26 +432,29 @@ function effects(ok,n,had){
 }
 function home(){
  stage(0);
- const isNew=!get('bon-new-texts',false);
+ const isNew=!get('bon-new-verbs',false);
  const wrong=[...new Map([...ALL,...TQ.flat()].filter(q=>miss[q[0]]).map(q=>[q[0],q])).values()];
  const known=ALL.filter(q=>done_q[q[0]]&&!miss[q[0]]).length,pct=Math.floor(known/ALL.length*100);
  const ICONS=['<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4l9 16H3z"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4L7 20M17 4l-2 16M4 9h17M3 15h17"/></svg>', '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path M9 9l6 6M15 9l-6 6"/></svg>','<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h3"/></svg>'];
  const row=(k,i,name,end)=>`<button data-k="${k}" ${end===0?'disabled':''}>${ICONS[i]}<span>${name}</span>${i<3?'<span aria-hidden="true">›</span>':`<span class="badge">${end}</span>`}</button>`;
  view.innerHTML=`<div class="home-grid"><section><svg class="orb" width="124" height="91" viewBox="0 0 150 110" aria-hidden="true"><rect width="150" height="110" rx="44" fill="#7b1631"/><rect x="12" y="14" width="126" height="82" rx="34" fill="#160a10"/><g class="ep"><g class="eo"><rect class="ee" x="33" y="30" width="34" height="46" rx="16" fill="#fff"/><rect class="ee" x="83" y="30" width="34" height="46" rx="16" fill="#fff"/></g><g class="eh" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M36 60q14-24 28 0"/><path d="M86 60q14-24 28 0"/></g></g></svg>
  <h1 class="home">Сдам<br>на <em>100</em></h1>
- ${isNew?'<button class="rb" data-new>Psst! Я принёс тебе <b>тексты</b> с переводом и квизом. Жми сюда 👇</button>':''}
+ ${isNew?'<button class="rb" data-new>Psst! Обновление: теперь <b>25 глаголов</b>, и любой можно тренировать отдельно. Жми сюда 👇</button>':''}
  <p class="sub" lang="kk"><b>Әрқашан жақсылық жасаңдар!</b></p>
  <p class="hi">Salut, <b>${esc(nick)}</b>! ${any(HI)}</p>
  <div class="clock"><small>До экзамена · сегодня 16:00</small><div id="timer" role="timer"></div></div>
  <button class="go" data-k="big">Начать тест →</button><p class="mute" lang="kk">Емтиханда сәттілік!</p></section><section>
- <div class="list">${Object.keys(SETS).map((k,i)=>row(k,i,k.slice(k.indexOf(' ')+1))).join('')}<button data-t${isNew?' class="isnew"':''}>${ICONS[4]}<span>Тексты${isNew?'<span class="nw">новое</span>':''}</span><span aria-hidden="true">›</span></button>${row('miss',3,'Мои ошибки',wrong.length)}</div>
+ <div class="list">${Object.keys(SETS).map((k,i)=>row(k,i,k.slice(k.indexOf(' ')+1))).join('')}<button data-t>${ICONS[4]}<span>Тексты</span><span aria-hidden="true">›</span></button>${row('miss',3,'Мои ошибки',wrong.length)}</div>
  <div class="prog"><span>Путь к 100</span><span>${pct} / 100</span></div><div class="bar"><i style="width:${pct}%"></i></div>
  <p class="mute">${pct>=100?'100 из 100. Преподша в шоке 😎':'Отвечай верно, и шкала растёт'}</p>
 </section></div>`;
  tick();
  // при первом нажатии робот радуется, метка гаснет, потом открываются тексты
- const open=()=>{if(!isNew)return texts();put('bon-new-texts',true);const g=$('.home-grid');if(!g||g.classList.contains('happy'))return;g.classList.add('happy');setTimeout(()=>{if(g.isConnected)texts()},900)};
- view.querySelectorAll('[data-t],[data-new]').forEach(b=>b.onclick=open);
+ const open=()=>{if(!isNew)return verbTab();put('bon-new-verbs',true);const g=$('.home-grid');if(!g||g.classList.contains('happy'))return;g.classList.add('happy');setTimeout(()=>{if(g.isConnected)verbTab()},900)};
+ $('[data-t]').onclick=texts;
+ const vb=$('[data-k="🏃 Глаголы"]');
+ if(isNew){vb.classList.add('isnew');vb.querySelector('span').insertAdjacentHTML('beforeend',' <span class="nw">новое</span>')}
+ view.querySelectorAll('[data-new],[data-k="🏃 Глаголы"]').forEach(b=>b.onclick=open);
  view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
   if(k==='🏃 Глаголы')return verbTab();
   play(k==='miss'?wrong:k==='big'?big():fresh(SETS[k],SETS[k].length),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1),k in SETS)});
