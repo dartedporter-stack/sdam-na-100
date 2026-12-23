@@ -224,6 +224,15 @@ button.rb::before{content:"";position:absolute;right:52px;top:-9px;border:10px s
  #o .a,#n button{min-height:92px!important;height:92px}
  .keys{display:none}
 }
+.vgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.vh{margin:6px 0 0;font-size:20px}
+.vgrid button{margin:0;padding:10px 14px;text-align:left;font-size:19px}
+.vgrid small{display:block;font-size:13px;font-weight:400;color:var(--mute)}
+.conj{margin-bottom:16px}
+.conj div{display:flex;justify-content:space-between;gap:12px;padding:12px 20px;font-size:20px}
+.conj div+div{border-top:1px solid var(--line)}
+.conj span{color:var(--mute)}
+.conj b{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -262,11 +271,14 @@ const Q=[
 ["Le ciel","Небо","Дождь","Облако","Ветер"]];
 const P=["je","tu","il","nous","vous","ils"];
 const V=[["être","быть","suis es est sommes êtes sont"],["avoir","иметь","ai as a avons avez ont"],["aller","идти","vais vas va allons allez vont"],["faire","делать","fais fais fait faisons faites font"],["venir","приходить","viens viens vient venons venez viennent"],["vouloir","хотеть","veux veux veut voulons voulez veulent"],["pouvoir","мочь","peux peux peut pouvons pouvez peuvent"],["sortir","выходить","sors sors sort sortons sortez sortent"],["prendre","брать","prends prends prend prenons prenez prennent"],["travailler","работать","travaille travailles travaille travaillons travaillez travaillent"],["rester","оставаться","reste restes reste restons restez restent"],["manger","есть (кушать)","mange manges mange mangeons mangez mangent"],["habiter","жить","habite habites habite habitons habitez habitent"]];
+// местоименные: формы вместе с местоимением, через |
+const R=[["se réveiller","просыпаться","me réveille|te réveilles|se réveille|nous réveillons|vous réveillez|se réveillent"],["se lever","вставать","me lève|te lèves|se lève|nous levons|vous levez|se lèvent"],["s’habiller","одеваться","m’habille|t’habilles|s’habille|nous habillons|vous habillez|s’habillent"],["se reposer","отдыхать","me repose|te reposes|se repose|nous reposons|vous reposez|se reposent"],["se coucher","ложиться спать","me couche|te couches|se couche|nous couchons|vous couchez|se couchent"],["s’appeler","зваться","m’appelle|t’appelles|s’appelle|nous appelons|vous appelez|s’appellent"]];
+const VR=[...V.map(([v,ru,f])=>[v,ru,f.split(' ')]),...R.map(([v,ru,f])=>[v,ru,f.split('|')])];
 const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const pick=(right,pool)=>[right,...mix([...new Set(pool)].filter(x=>x!==right)).slice(0,3)];
 const verbs=[];
-V.forEach(([v,ru,f])=>{const F=f.split(' ');
- verbs.push([`Что значит «${v}»?`,...pick(ru,V.map(x=>x[1]))]);
+VR.forEach(([v,ru,F])=>{
+ verbs.push([`Что значит «${v}»?`,...pick(ru,VR.map(x=>x[1]))]);
  P.forEach((p,i)=>{const pr=p==='je'&&/^[aeiouêéh]/.test(F[i])?'j’':p+' ';verbs.push([`${pr}___ (${v})`,...pick(F[i],[...F,v])])})});
 // слово, перевод
 const N="le livre:книга|la mère:мать|le père:отец|le fils:сын|la fille:дочь, девочка|le frère:брат|la sœur:сестра|la femme:женщина, жена|la famille:семья|la maison:дом|la ville:город|le pays:страна|la montagne:гора|le parc:парк|le musée:музей|le magasin:магазин|le travail:работа|le bus:автобус|le pain:хлеб|le fromage:сыр|le café:кофе|la douche:душ|le manteau:пальто|le pull:свитер|le pantalon:брюки|la jupe:юбка|la robe:платье|les chaussures:туфли, обувь|l’écharpe:шарф|le parapluie:зонт|l’hiver:зима|le printemps:весна|l’été:лето|l’automne:осень|le ciel:небо|le soleil:солнце".split('|').map(x=>x.split(':'));
@@ -284,7 +296,7 @@ const PAIRS=TX.map(([n,r,f,t])=>{const F=sent(f),R=sent(t);return F.map((x,i)=>[
 const TQ=PAIRS.map(P=>P.filter(([f])=>f.split(' ').length>2).map(([f,r])=>[`Переведи: «${f}»`,...pick(r,P.map(x=>x[1]))]));
 // мини-объяснения после ошибки
 const WHY={};
-V.forEach(([v,ru,f])=>{const F=f.split(' ');
+VR.forEach(([v,ru,F])=>{
  const table=P.map((p,i)=>(p==='je'&&/^[aeiouêéh]/.test(F[i])?'j’':p+' ')+F[i]).join(' · ');
  WHY[`Что значит «${v}»?`]=`${v} = ${ru}. ${table}`;
  P.forEach((p,i)=>{const pr=p==='je'&&/^[aeiouêéh]/.test(F[i])?'j’':p+' ';WHY[`${pr}___ (${v})`]=`${v} (${ru}): ${table}`})});
@@ -422,7 +434,22 @@ function home(){
  const open=()=>{if(!isNew)return texts();put('bon-new-texts',true);const g=$('.home-grid');if(!g||g.classList.contains('happy'))return;g.classList.add('happy');setTimeout(()=>{if(g.isConnected)texts()},900)};
  view.querySelectorAll('[data-t],[data-new]').forEach(b=>b.onclick=open);
  view.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;
+  if(k==='🏃 Глаголы')return verbTab();
   play(k==='miss'?wrong:k==='big'?big():fresh(SETS[k],SETS[k].length),k==='big'?'Просто тесты':k==='miss'?'Мои ошибки':k.slice(k.indexOf(' ')+1),k in SETS)});
+}
+// вкладка «Глаголы»: все вместе или один на выбор с таблицей спряжения
+function verbTab(){
+ const all=SETS['🏃 Глаголы'];
+ view.innerHTML=`<h1>Глаголы</h1><p class="mute">Выбери глагол или пройди все</p><button class="go" id="all">Все глаголы · ${all.length} →</button>${[['',0,V.length],['Местоименные',V.length,VR.length]].map(([t,a,z])=>`${t?`<h2 class="vh">${t}</h2>`:''}<div class="vgrid">${VR.slice(a,z).map((v,i)=>`<button data-v="${a+i}" lang="fr"><b>${v[0]}</b><small lang="ru">${v[1]}</small></button>`).join('')}</div>`).join('')}<button id="h">‹ В меню</button>`;
+ $('#all').onclick=()=>play(fresh(all,all.length),'Глаголы',true);
+ view.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>verb(+b.dataset.v));
+ $('#h').onclick=home;scrollTo(0,0);
+}
+function verb(n){
+ const [inf,ru,f]=VR[n];
+ view.innerHTML=`<h1 lang="fr">${inf}</h1><p class="mute">${ru}</p><div class="list conj" lang="fr">${['je','tu','il / elle','nous','vous','ils / elles'].map((p,i)=>`<div><span>${i===0&&/^[aeiouhéê]/.test(f[0])?'j’':p}</span><b>${f[i]}</b></div>`).join('')}</div><button class="go" id="train">Тренировать спряжение →</button><button id="h">‹ Глаголы</button>`;
+ $('#train').onclick=()=>play(SETS['🏃 Глаголы'].filter(q=>q[0].endsWith(`(${inf})`)),inf,false);
+ $('#h').onclick=verbTab;scrollTo(0,0);
 }
 function texts(){
  view.innerHTML=`<h1>Тексты</h1><p class="mute">Прочитай, переведи и пройди квиз</p><div class="list">${TX.map((t,i)=>`<button data-i="${i}"><span>${t[0]}<small>${t[1]}</small></span><span aria-hidden="true">›</span></button>`).join('')}</div><button id="h">‹ В меню</button>`;
